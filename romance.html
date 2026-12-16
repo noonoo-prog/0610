@@ -111,6 +111,94 @@ p{line-height:1.75}
 .day-strip-status small{color:var(--muted);font-size:12px}
 .day-strip .btn{min-height:44px;white-space:nowrap}
 @media(max-width:400px){.day-strip .btn{flex:1 0 100%}}
+</style><style>
+/* Meeting lineup */
+.wrap:has(.townBox){max-width:1260px;padding-top:14px}
+.wrap:has(.townBox) .top{margin-bottom:0}
+.wrap:has(.townBox) .menu{margin:4px 0 8px}
+.wrap:has(.townBox) .menu .btn,.wrap:has(.townBox) .day-strip .btn{padding:8px 15px;min-height:40px;font-size:14px}
+.wrap:has(.townBox) .day-strip{padding:8px 14px;margin:12px 0}
+.wrap .townBox .talkPreview,.wrap .townBox .townPlan{padding:12px 17px}
+.wrap .talkPreview .talkRow{padding:6px 2px}
+.wrap .townPlan{max-height:185px;overflow:auto}
+.wrap .townPlan p{margin-top:4px;font-size:13px}
+.wrap .townBar{margin-bottom:8px}
+.wrap:has(.townBox) .grid.lineup{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1vw,14px);align-items:stretch}
+.lineup .npc{padding:10px;text-align:center;align-items:stretch;border-radius:18px;transition:border-color .18s}
+.lineup .npc:hover,.lineup .npc:focus-within{border-color:var(--accent)}
+.lineup .npc:before,.lineup .npc .portrait-box:after{display:none}
+.lineup .npc .portrait-box,.pickFace{background:radial-gradient(ellipse 28% 5% at 50% 89%,#49322222,transparent),radial-gradient(circle at 16% 25%,#ffffffc9 0 2px,transparent 2.5px),radial-gradient(circle at 82% 16%,#fffc 0 3px,transparent 3.5px),linear-gradient(155deg,#ffffff55,transparent 72%),var(--bg);display:grid;place-items:center}
+.lineup .npc .portrait-box{order:-1;margin:0 0 9px;min-height:0;height:clamp(110px,17vh,164px);border-radius:13px;container-type:size}
+.lineup .npc .avatar,.pickFace .avatar{width:min(98cqw,96cqh);height:min(98cqw,96cqh);place-items:end center;padding-bottom:3%;box-sizing:border-box}
+.lineup .npc .avatar .sprite,.pickFace .avatar .sprite{width:85%;image-rendering:auto!important}
+.lineup [data-who="momo"] .sprite,.pickFace[data-who="momo"] .sprite{width:80%}
+.lineup [data-who="eden"] .sprite,.pickFace[data-who="eden"] .sprite{width:86%;transform:translateY(3%)}
+.lineup .npc .name{order:-1;font-size:18px}
+.lineup .npc .pill{background:none;color:#805970;font-size:12px;letter-spacing:-.4px;padding:2px 0 0}
+.lineup .npc .job{margin:1px 0 7px;font-size:12px;letter-spacing:-.55px;color:#6e646c;min-height:0}
+.lineup .npc .quote{font-size:13px;line-height:1.45;margin:0;min-height:0;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.25px}
+.lineup .npc .aff-text{margin-top:8px;line-height:1.35;word-break:keep-all}
+.lineup .npc .btn{white-space:normal;word-break:keep-all;min-height:39px;font-size:14px;padding:8px 4px;margin-top:8px;border-radius:11px}
+.lineup .npc .btn:not(.primary,.secret-button){background:var(--bg);border-color:transparent;color:#3e3440}
+.lineup .npc .btn:not(:disabled):hover{background:#514059;color:white}
+.lineup .npc .secret-button{font-size:12px}
+.roster{display:none}
+@media(min-width:901px) and (max-height:810px){
+.wrap:has(.townBox){padding-top:8px;padding-bottom:12px}
+.wrap:has(.townBox) .brand small,.lineup .npc .quote{display:none}
+.wrap:has(.townBox) .menu{margin:0 0 5px}
+.wrap .townBox .talkPreview,.wrap .townBox .townPlan{padding:9px 14px}
+.wrap .talkPreview .talkRow{padding:4px 0}
+.wrap .talkPreview .talkFace{width:42px;height:42px}
+.wrap .townPlan{max-height:162px}
+.lineup .npc .portrait-box{height:clamp(88px,15vh,122px)}
+.lineup .npc .job{margin-bottom:0}
+.wrap:has(.townBox) .day-strip{margin:8px 0;padding:5px 12px}
+}
+@media(min-width:901px) and (max-width:1060px){
+.wrap:has(.townBox){padding-inline:12px}
+.lineup .npc{padding:7px}
+.lineup .npc .job{font-size:11px}
+.lineup .npc .quote{display:none}
+}
+@media(max-width:900px){
+.wrap:has(.townBox) .grid.lineup{display:block}
+.roster{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(3px,1vw,10px);margin:0 0 8px}
+.roster button{border:0;padding:0;background:none;font:inherit;color:#574b56;font-size:12px;font-weight:750;min-width:0;white-space:nowrap}
+.pickFace{width:100%;aspect-ratio:1;max-width:84px;margin:0 auto 3px;border-radius:28%;container-type:size;box-sizing:border-box}
+.roster button[aria-pressed=true] .pickFace{box-shadow:inset 0 0 0 2px #60435d}
+.lineup .npc:not(.chosen){display:none}
+.lineup .npc.chosen{display:grid;grid-template-columns:36% 1fr;gap:0 12px;text-align:left;padding:11px}
+.lineup .npc .portrait-box{grid-column:1;grid-row:1/7;height:100%;min-height:125px;margin:0}
+.lineup .npc .name,.lineup .npc .pill,.lineup .npc .job,.lineup .npc .aff-text,.lineup .npc .quote,.lineup .npc .btn{grid-column:2}
+.lineup .npc .job{margin-bottom:2px}
+.lineup .npc .aff-text{margin-top:4px}
+.lineup .npc .secret-button{grid-column:1/-1}
+}
+@media(max-width:600px){
+.wrap:has(.townBox){padding:9px 10px 22px}
+.wrap:has(.townBox) .top{gap:4px}
+.wrap:has(.townBox) .brand small,.wrap:has(.townBox) .top .stat:nth-child(2){display:none}
+.wrap:has(.townBox) .top .row{gap:4px}
+.wrap:has(.townBox) .top .link,.wrap:has(.townBox) .top .stat{padding:5px 7px;font-size:11px}
+.wrap:has(.townBox) .menu{margin:2px 0}
+.wrap:has(.townBox) .menu .btn{flex:1;padding:6px 4px;font-size:13px;min-height:35px}
+.wrap .townBox{gap:7px}
+.wrap .townBox .townPlan,.wrap .townBox .talkPreview{padding:8px 12px;border-radius:15px}
+.wrap .talkPreview .talkHead{font-size:16px;margin:0}
+.wrap .talkHead span svg{width:25px;height:25px}
+.wrap .talkPreview .talkFace{width:36px;height:36px}
+.wrap .talkPreview .talkRow{padding:4px 0;gap:8px}
+.wrap .talkSummary strong{font-size:14px;margin:0}
+.wrap .talkSummary span{font-size:12px}
+.wrap .townPlan{max-height:124px}
+.wrap .townBar{font-size:14px;margin-bottom:4px}
+.wrap .townBtns .btn{min-height:34px;padding:6px 9px}
+.wrap:has(.townBox) .day-strip{padding:5px 8px;margin:7px 0;gap:4px}
+.wrap:has(.townBox) .day-strip .btn{width:auto;min-height:34px;padding:6px 9px;font-size:12px}
+.wrap:has(.townBox) .day-strip-status{font-size:12px;flex:1}
+.lineup .npc .quote{font-size:12px}
+}
 </style></head>
 <body>
 <div id="app"></div><div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -185,6 +273,12 @@ function mainShell(inner){
 $('#app').innerHTML='<div class="wrap"><header class="top"><div class="brand">거봉동네<small>우연이 사랑이 될 때</small></div><div class="row"><span class="stat">DAY '+state.day+'</span><span class="stat">오늘의 만남 '+state.energy+' / 2</span><a class="link" href="./index.html">생활 모드로 돌아가기</a></div></header><nav class="menu" aria-label="연애 모드 메뉴">'+[['home','골목 산책'],['relations','인연 노트'],['album','추억 앨범']].map(function(t){return '<button class="btn '+(page===t[0]?'active':'')+'" onclick="showPage(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</nav>'+inner+'<div class="foot">기존 생활 모드와 별도로 자동 저장됩니다 · 캐릭터 모습은 생활 모드에서 가져옵니다.</div></div>';
 }
 function showPage(p){scene=null;page=p;render()}
+let selectedNeighbor='';
+function chooseNeighbor(id){
+ selectedNeighbor=id;
+ document.querySelectorAll('.roster button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.id===id)));
+ document.querySelectorAll('.lineup .npc').forEach(el=>el.classList.toggle('chosen',el.dataset.who===id));
+}
 function render(){
 if(!state){load()}
 if(!residentProfile.name()){
@@ -194,13 +288,15 @@ if(!residentProfile.name()){
 }
 if(page==='relations')return renderRelations();
 if(page==='album')return renderAlbum();
-let cards=CAST.map(function(c){let done=state.last[c.id]===state.day;return '<article class="npc" style="--accent:'+c.accent+';--bg:'+c.bg+'"><div class="pill">'+c.tag+'</div><div class="portrait-box">'+portrait({...c,cg:null})+'</div><div class="name">'+(c.fullName||c.name)+'</div><div class="job">'+c.job+'</div><p class="quote">'+esc(c.quote)+'</p>'+hearts(c.id)+'<button class="btn '+(state.partner===c.id?'primary':'')+'" onclick="meet(\''+c.id+'\')" '+(done||!state.energy?'disabled':'')+'>'+(done?'오늘은 이미 만났어요':state.partner===c.id?'연인과 데이트':chapter(c.id)===0?'첫 만남':chapter(c.id)>=STORIES[c.id].length&&affection(c.id)>=8&&state.day>=9&&!state.partner?'마음을 전하기':'만나러 가기')+'</button>'+secretButton(c,done)+'</article>'}).join('');
+const focused=selectedNeighbor||state.town?.plan||state.partner||CAST[0].id;
+const roster=CAST.map(c=>`<button type="button" data-id="${c.id}" aria-pressed="${focused===c.id}" onclick="chooseNeighbor(this.dataset.id)" style="--bg:${c.bg}"><span class="pickFace" data-who="${c.id}" aria-hidden="true">${portrait({...c,cg:null})}</span>${esc(c.name)}</button>`).join('');
+let cards=CAST.map(function(c){let done=state.last[c.id]===state.day;return '<article class="npc '+(focused===c.id?'chosen':'')+'" data-who="'+c.id+'" style="--accent:'+c.accent+';--bg:'+c.bg+'"><div class="pill">'+c.tag+'</div><div class="portrait-box">'+portrait({...c,cg:null})+'</div><div class="name">'+(c.fullName||c.name)+'</div><div class="job">'+c.job+'</div><p class="quote">'+esc(c.quote)+'</p>'+hearts(c.id)+'<button class="btn '+(state.partner===c.id?'primary':'')+'" onclick="meet(\''+c.id+'\')" '+(done||!state.energy?'disabled':'')+'>'+(done?'오늘은 이미 만났어요':state.partner===c.id?'연인과 데이트':chapter(c.id)===0?'첫 만남':chapter(c.id)>=STORIES[c.id].length&&affection(c.id)>=8&&state.day>=9&&!state.partner?'마음을 전하기':'만나러 가기')+'</button>'+secretButton(c,done)+'</article>'}).join('');
 const partner=state.partner?cast(state.partner):null;
 const dayStatus=state.energy?'남은 만남 '+state.energy+' / 2':'밤 · 잠들기 전';
 mainShell('<div class="section-header"><div><h1>오늘의 거봉동네</h1><p>낮과 저녁에 한 번씩 만나요. 약속은 저녁까지 지켜 주세요.</p></div></div>'+
  '<section class="day-strip'+(state.energy?'':' day-strip-ready')+'" aria-label="오늘의 만남"><div class="day-strip-status"><span aria-hidden="true">'+(state.energy?'☀':'☾')+'</span><div><strong>'+dayStatus+'</strong>'+(partner?'<small>'+esc(partner.name)+'와(과) 연애 중</small>':'')+'</div></div>'+
  '<button class="btn '+(state.energy?'ghost':'primary')+'" onclick="sleepDay()">밤이 지나고 · 다음 날 <span aria-hidden="true">→</span></button></section>'+
- '<div class="grid">'+cards+'</div><div class="actions"><button class="btn ghost" onclick="resetRomance()">연애 진행 초기화</button></div>');
+ '<div class="roster" role="group" aria-label="만날 주민 선택">'+roster+'</div><div class="grid lineup">'+cards+'</div><div class="actions"><button class="btn ghost" onclick="resetRomance()">연애 진행 초기화</button></div>');
 }
 function renderRelations(){
 mainShell('<section class="panel"><h1>인연 노트</h1><p class="sub" style="margin:6px 0 17px">마주친 순간과 대화의 선택이 호감도를 바꿉니다.</p>'+CAST.map(function(c){
