@@ -507,7 +507,7 @@ storyArtTitles.push(...storyArtTitles.slice(26,30).map(x=>x+' · 첫 다툼 뒤'
 function dateArt(title){
  const i=storyArtTitles.indexOf(title);if(i<0)return '';
  const sheet=Math.floor(i/16),cols=sheet===2?3:4,k=i%16;
- return '<div class="dateStill" role="img" aria-label="'+esc(title)+'"><div style="background-image:url(./assets/cg/date-sheet-'+sheet+'.webp);background-size:'+cols*100+'% '+cols*100+'%;background-position:'+100*(k%cols)/(cols-1)+'% '+100*Math.floor(k/cols)/(cols-1)+'%"></div></div>';
+ return '<div class="dateStill" role="img" aria-label="'+esc(title)+'"><div style="background-image:url(./assets/town/date-sheet-'+sheet+'.webp);background-size:'+cols*100+'% '+cols*100+'%;background-position:'+100*(k%cols)/(cols-1)+'% '+100*Math.floor(k/cols)/(cols-1)+'%"></div></div>';
 }
 const oldDatePicture=scenePicture;
 scenePicture=function(c,line){
@@ -634,13 +634,13 @@ const introResponses={
  haejun:['감독 권한으로 NG. 한 번 더 만나자.','재촬영 무제한 계약서 가져갈게.']
 };
 dateStyle.textContent+=`
-.faceTile,.animalTile{display:block;aspect-ratio:1;width:100%;flex:none;background-image:url(./assets/cg/resident-faces.webp);background-size:200% 300%;background-repeat:no-repeat;border-radius:inherit}
-.animalTile{background-image:url(./assets/cg/resident-pixels.webp);background-size:300% 200%}
+.faceTile,.animalTile{display:block;aspect-ratio:1;width:100%;flex:none;background-image:url(./assets/town/resident-faces.webp);background-size:200% 300%;background-repeat:no-repeat;border-radius:inherit}
+.animalTile{background-image:url(./assets/town/resident-pixels.webp);background-size:300% 200%}
 .lineup .npc .avatar,.pickFace .avatar{padding:0;width:min(94cqh,96cqw);height:auto}
 .talkFace .animalTile{width:92%}
 .story-scene:has(.originArt){display:block;min-height:0}
 .story-scene:has(.originArt):after{display:none}
-.originArt{width:100%;aspect-ratio:2.25;background-image:url(./assets/cg/first-meetings.webp);background-size:201% 302%;background-repeat:no-repeat;display:flex;align-items:center;justify-content:flex-end;padding:0 3%;box-sizing:border-box;border-radius:17px}
+.originArt{width:100%;aspect-ratio:2.25;background-image:url(./assets/town/first-meetings.webp);background-size:201% 302%;background-repeat:no-repeat;display:flex;align-items:center;justify-content:flex-end;padding:0 3%;box-sizing:border-box;border-radius:17px}
 .originArt .faceTile{width:40%;border-radius:20px;border:3px solid #fffc;box-shadow:0 6px 24px #25133355}
 .townDialog{max-height:90dvh;overflow:auto}
 .townDialog .originArt{margin:10px auto}
