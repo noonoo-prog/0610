@@ -42,6 +42,7 @@ level=id=>paired(id)?'친구':town().ex.includes(id)?'옛 연인':baseLevel(id);
 function ready(id){const p=person(id);return !paired(id)&&p.hurt<2&&p.envy<3&&trust(id)+p.care>=3&&p.spark>=2}
 function townScene(id,type,d){
  const p=person(id);
+ if(p.echo&&p.revealed!=null)d={...d,lines:[[nm(id),recollections[id][3][p.revealed][2]],...d.lines]};
  if(type==='confession'&&(!ready(id)||town().ex.includes(id))){
  const why=town().ex.includes(id)?'다시 시작하고 싶으면 밤에 전화해 줘.':paired(id)?'나 지금 만나는 사람 있잖아.':p.hurt>=2||p.envy>=3?'우리 서운했던 얘기부터 하면 안 될까?': '조금 더 시간을 같이 보내고 싶어.';
  return {...d,title:'한 걸음 앞선 마음',lines:[['나','나 너 좋아해. 우리 사귈래?'],[nm(id),why]],acceptChoices:[],choices:[['알겠어. 말해 줘서 고마워.',0,'오늘은 친구로 돌아섰다.'],['내 마음만큼은 진심이야.',0,'대답을 재촉하지 않기로 했다.']],declined:true};
@@ -52,6 +53,7 @@ function townScene(id,type,d){
 function townChoice(id,type,ch,i){
  const t=town(),p=person(id);
  if(type==='confession'&&scene.data.acceptChoices?.includes(i)===false)town().offer=null;
+ if(scene.data.lines.some(row=>row[1]===recollections[id][3][p.revealed]?.[2]))p.echo=false;
  if(type==='event'&&chapter(id)===0)firstPing(id,i);
  if(scene.data.declined)ending(id,'짝사랑',nm(id)+'에게 마음을 전했지만 아직 때가 아니었다.');
  if(type==='friend'&&i===0)ending(id,'평생 친구','둘이서 매년 오늘 만나기로 했다.');
@@ -565,8 +567,8 @@ haejun:['고등학교 영화부 짝꿍','졸업작의 사라진 마지막 컷','
 };
 const known=id=>!!(chapter(id)||state.partner===id||town().ex.includes(id));
 function faceTile(id,animal=false){
- const index=ids.indexOf(id),cols=animal?3:2,rows=animal?2:3;
- return '<span role="img" aria-label="'+nm(id)+(animal?' 도트':' 초상')+'" class="'+(animal?'animalTile':'faceTile')+'" style="background-position:'+100*(index%cols)/(cols-1)+'% '+100*Math.floor(index/cols)/(rows-1)+'%"></span>'
+ const index=ids.indexOf(id),cols=animal?3:2,rows=animal?2:3,mood=animal?pixelMood(id):0;
+ return '<span role="img" aria-label="'+nm(id)+(animal?[' 기본',' 손 인사',' 수줍음',' 하트'][mood]:' 초상')+'" class="'+(animal?'animalTile mood'+mood:'faceTile')+'" style="background-position:'+100*(index%cols)/(cols-1)+'% '+100*Math.floor(index/cols)/(rows-1)+'%"></span>'
 }
 const prePortrait=portrait;
 portrait=function(c,size){return ids.includes(c.id)?'<div class="avatar">'+faceTile(c.id,true)+'</div>':prePortrait(c,size)};
@@ -649,6 +651,91 @@ dateStyle.textContent+=`
 .lineup .npc .pill{word-break:keep-all}
 @media(min-width:901px) and (max-height:810px){.lineup .npc .quote{display:none}}
 @media(max-width:600px){.originArt{aspect-ratio:1.9}.originArt .faceTile{width:48%}}
+`;
+
+const recollections={
+momo:['열세 번째 주문','느린 커피',
+['첫 출근 날의 주문표가 계산대 밑에 붙어 있었다. 단체 손님은 열두 명이었는데 주문은 열세 잔이었다.','마지막 잔은 누가 마셨는지 기억나?','네가 너무 많이 만들었다면서 나한테 줬잖아.','사실 그거 내 첫 시급으로 산 거야. 네가 손 떨면서 배고프다고 혼잣말했거든.','영수증 뒷면에는 「오늘까지만 하고 그만두기」라는 글씨가 두 줄로 지워져 있었다.','전 가게에서 컵을 깨고 잘렸어. 그날도 도망치려고 했는데 네가 내일 보자고 하니까… 처음으로 내일이 좀 궁금해졌어.'],
+[['오늘은 내가 열세 번째 잔 살게.','모모는 내 카드를 받고 한참 웃었다. “그럼 오늘도 내일 보자고 해 줘.”','네가 사 준 잔 영수증도 붙였어. 두 장이니까 이제 좀 짝이 맞는다.'],['내 앞에서는 안 웃어도 돼.','웃음이 가신 자리에 작게 안도의 한숨이 남았다. “그럼 딱 오 분만 기대 있을게.”','오늘은 웃을 힘이 없더라. 그래서 네가 제일 먼저 생각났어.']]],
+rui:['여백의 두 사람','대학 도서관',
+['도서관에서 폐기할 책을 나눠 주는 날, 루이가 낡은 사진집 한 권을 건넸다. 42쪽에 내 필체가 있었다.','「여기 계단에 하루만 앉아 있고 싶다. 아무도 날 찾지 않았으면.」 이거 네가 쓴 거지?','그 밑에 누가 답을 썼었어. 「한 칸 아래 앉아도 돼요?」 …설마?','응. 그 학기에 학교를 그만둘 생각이었어. 답이 달렸을까 봐 매일 저 책을 보러 왔고.','다음 장을 넘기자 그때는 없던 사진이 한 장 떨어졌다. 같은 계단, 나란히 놓인 가방 두 개.','그날 도서관에서 네 이름을 물어본 건 필체를 알아봐서였어. 마지막 답장을 아직 못 했거든.'],
+[['한 칸 말고 바로 옆에 앉을래?','루이가 의자를 내 쪽으로 끌었다. “이 답장을 받는 데 두 학기 걸렸네.”','오늘도 네 옆자리 비워 놨어. 이번에는 책에 안 쓰고 직접 말할게.'],['이번엔 내가 네 고민 들어 줄게.','루이가 처음으로 수첩을 덮고 말을 골랐다. “조금 길어도 괜찮아?”','어제 내 얘기 끝까지 들어 줘서 고마워. 오늘은 네 페이지야.']]],
+sion:['접속 기록이 없는 밤','두 개의 달이 뜬 옥상',
+['시온이 카메라를 건넸다. 화면에 뜬 건 사진 대신 내 계정의 마지막 접속 기록이었다.','그날 네가 튜토리얼 끝나고 구해 준 길 잃은 사진사 기억해?','그 애는 다들 건너뛰는 안내 캐릭터잖아. 보상도 없고.','넌 퀘스트가 끝났는데도 나한테 돌아왔어. 혼자 두면 또 길 잃을 것 같다고.','낡은 사진 한 장. 내가 처음 접속했던 날, 내 캐릭터의 등 뒤에 뺨에 별이 세 개 박힌 아이가 웃고 있었다.','그 애가 나야. 내게 주어진 마지막 대사는 ‘안녕히 가세요’였어. ‘내일 또 봐’는 내가 처음으로 직접 만든 말이었고.'],
+[['그럼 다음 대사도 네가 골라 줘.','시온이 숨을 들이켰다. “오늘은 내가 너를 집에 데려다주고 싶어.”','오늘은 퀘스트 없어. 그래도 내가 먼저 너한테 올 거야.'],['그날 나도 길을 잃어서 돌아간 건데.','“뭐야. 우리 둘 다 구조 기다렸어?” 시온이 눈물이 날 때까지 웃었다.','길 잃은 사람 둘 모집 완료. 오늘 목적지도 비워 뒀어.']]],
+doha:['보내지 못한 전학 인사','우체국 뒤편',
+['도하가 작은 봉투를 내밀었다. 받는 사람 칸에 삐뚤빼뚤한 내 옛 별명이 적혀 있었다.','우리 이사 가던 날. 네가 안 나왔다고 생각했어.','나 그날 놀이터에서 저녁까지 기다렸는데?','난 뒷문에서. 네가 늘 거기로 오니까.','봉투 속에는 똑같은 버스표가 두 장 있었다. 뒷장에는 어린 내가 쓴 「다음엔 내가 너희 집에 갈게」가 남아 있었다.','엄마한테 네 주소 안 물어봤어. 네가 오기 싫어서 안 온 줄 알았어. …반찬통 갖다 달란 것도 사실 내가 먼저 부탁했어.'],
+[['그날 못 탄 버스, 오늘 탈까?','도하가 지갑에서 교통카드를 꺼냈다. “두 명이요. 이 말 해 보고 싶었어.”','정류장 앞이야. 이번엔 같은 쪽에서 기다릴게.'],['다음부터는 그냥 보고 싶다고 해.','“보고 싶었어.” 내가 멈춰 서자 도하도 멈췄다. “다음까지 못 기다리겠어서.”','보고 싶어. …연습 아니야.']]],
+eden:['계산기 속 전화번호','영업이 끝난 와인바',
+['계산기 뒷면에 파란 테이프가 붙어 있었다. 「공연 취소. 환불 완료」. 이든은 그걸 내 손에서 가져가려다 관뒀다.','네가 신청한 노래, 원래 버전이랑 끝부분이 다르지 않았어?','마지막에 기타만 남는 거? 그쪽이 더 좋았어.','그거 내가 친 거야. 무대에서 손이 떨려서 첫 공연 날 한 곡도 못 끝냈어. 그날 환불한 돈을 저걸로 계산했고.','휴대폰 속 오래된 공연 포스터. 이든은 사진 맨 뒤에 기타를 든 채 서 있었다.','네가 내 편곡을 흥얼거리는 걸 듣고 번호를 묻고 싶었어. 긴장하면 저걸 쥐는 버릇이 아직도 남았나 봐.'],
+[['오늘 관객 한 명인데, 한 소절만 들려줄래?','첫 음이 두 번 끊겼다. 나는 박자를 짚었다. 세 번째에 그가 내 박자 위로 멜로디를 얹었다.','오늘은 마지막 마디까지 쳤어. 박자 잡아 줄 사람 한 명 또 구하는 중 ㅋㅋ'],['오늘은 기타 두고 나랑 노래나 틀자.','이든이 플레이리스트를 내게 넘겼다. “오늘 나 잘 보이려고 애 안 써도 되냐?”','너랑 있으면 가끔 신청곡도 까먹어. 가게 문 닫고 그냥 앉아 있을래?']]],
+haejun:['필름 끝의 일곱 초','수요극장 영사실',
+['해준이 고등학교 영화부 졸업작의 음성 파일 두 개를 열었다. 하나는 카메라, 다른 하나는 내가 차고 있던 핀 마이크였다.','내가 졸업하면 고백하겠다고 떠든 다음에, 왜 7초가 비었는지 알아?','장비가 고장 났다며.','카메라는 진짜로 꺼졌어. 근데 어제 네 마이크에서 이걸 찾았어.','지직거리는 소리 뒤로 열아홉의 내 목소리가 들렸다. “윤해준 진짜 느리다. 나도 졸업까지 기다려야 되잖아.”','감독님. 나 그때 혼자 짝사랑한 줄 알고 7년을 장르 잘못 잡고 살았어.'],
+[['그럼 지금부터 로맨스로 다시 찍자.','“첫 장면은?” 내가 그의 손을 잡았다. 해준이 한참 뒤에야 말했다. “아, 녹화 안 눌렀다.”','어제 첫 장면 재촬영 필요함. 손잡는 부분만 한 열 번.'],['그때의 나랑 지금의 나는 다르잖아.','해준이 재생을 멈췄다. “맞아. 그래서 지금의 너한테 다시 물어보려고.”','추억 얘기 말고 오늘 좋아하는 거 알려 줘. 거기서부터 다시 찍게.']]]
+};
+function pixelMood(id){
+ const p=person(id);
+ if(!known(id)||p.hurt>=2||p.envy>=2||town().ex.includes(id))return 0;
+ if(state.partner===id)return 3;
+ if(!paired(id)&&!state.partner&&affection(id)>=5&&p.spark>=2)return 2;
+ return affection(id)>=1||p.care>0||p.spark>0?1:0;
+}
+function canRecall(id){return chapter(id)>=3||state.partner===id}
+function flashback(id){
+ if(!canRecall(id))return;
+ const [title,place,script,paths]=recollections[id],old=person(id).revealed;
+ const lines=script.map((s,i)=>[i%2?nm(id):i===2?'나':'나레이션',s]);
+ if(old!=null)lines.push(['나',paths[old][0]],['나레이션',paths[old][1]]);
+ scene={id,type:'past',data:{title,place,lines,choices:old!=null?[['인연 노트로 돌아가기']]:paths.map(x=>[x[0]])}};
+ step=0;result=null;renderScene()
+}
+const usualChoice=chooseAnswer;
+chooseAnswer=function(i){
+ if(scene?.type!=='past')return usualChoice(i);
+ if(result||step<scene.data.lines.length||!scene.data.choices[i])return;
+ const id=scene.id,p=person(id);
+ if(p.revealed!=null){result=null;showPage('relations');return}
+ const [title,,,paths]=recollections[id];
+ p.revealed=i;p.echo=true;p.care++;p.hurt=Math.max(0,p.hurt-1);
+ logDay(id,title,paths[i][1]);save();
+ result={score:0,text:paths[i][1]};renderScene();
+};
+const beforePastPicture=scenePicture;
+scenePicture=function(c,line){return scene.type==='past'?originArt(c.id):beforePastPicture(c,line)};
+const originalChatHome=townHome;
+townHome=function(box){
+ originalChatHome(box);
+ document.querySelectorAll('.lineup .npc').forEach(el=>{
+ const id=el.dataset.who;if(!canRecall(id)||person(id).revealed!=null)return;
+ const b=document.createElement('button');b.className='memoryPin';b.textContent='✦ 비밀';b.ariaLabel=nm(id)+'의 숨은 이야기 열기';b.onclick=()=>flashback(id);el.querySelector('.portrait-box').append(b)
+ });
+};
+const beforePastNotes=renderRelations;
+renderRelations=function(){
+ beforePastNotes();
+ document.querySelectorAll('.relation').forEach((el,i)=>{
+ const id=ids[i];if(!id)return;
+ const b=document.createElement('button');b.className='btn';b.disabled=!canRecall(id);
+ b.textContent=b.disabled?'세 번째 만남 후 공개':(person(id).revealed!=null?'다시 보기 · ':'✦ ')+recollections[id][0];
+ b.onclick=()=>flashback(id);el.lastElementChild.append(b)
+ })
+};
+dateStyle.textContent+=`
+.memoryPin{position:absolute;bottom:5px;right:5px;border-radius:14px;padding:6px 10px;color:white;background:#593951;font-weight:800;font-size:12px;z-index:4;box-shadow:0 2px 6px #2a142929}
+.memoryPin:hover{background:#873564}
+.animalTile.mood1{background-image:url(./assets/town/hello.webp)}
+.animalTile.mood2{background-image:url(./assets/town/shy.webp)}
+.animalTile.mood3{background-image:url(./assets/town/heart.webp)}
+@media(prefers-reduced-motion:no-preference){
+.lineup .animalTile{transform-origin:50% 90%}
+.lineup .mood1{animation:greetPet 1s ease-out 1}
+.lineup .mood2{animation:shyPet 4.8s ease-in-out infinite}
+.lineup .mood3{animation:lovePet 3.2s ease-in-out infinite}
+.lineup .npc:hover .animalTile{animation:greetPet .7s ease-out 1}
+@keyframes greetPet{0%,100%{transform:none}25%{transform:translateY(-3%) rotate(-4deg)}60%{transform:rotate(3deg)}}
+@keyframes shyPet{0%,65%,100%{transform:none}75%,90%{transform:rotate(-3deg)}82%{transform:rotate(2deg)}}
+@keyframes lovePet{0%,60%,77%,95%,100%{transform:none}69%,86%{transform:translateY(-3%)}}
+}
 `;
 
 render();
