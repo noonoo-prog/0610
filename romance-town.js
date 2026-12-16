@@ -31,7 +31,7 @@ function townAfter(id){
  let t=town();
  let rival=[state.partner,t.plan,...ids.filter(x=>person(x).spark>=3)].find(x=>x&&known(x)&&x!==id&&!paired(x)&&!t.ex.includes(x));
  if(rival&&!t.rival&&!t.seen&&(state.partner||t.plan||Math.random()<.5)){
- t.rival={id,rival};t.seen=true;person(rival).envy++;scene.note=(scene.note||'')+' 길 건너에서 '+nm(rival)+'에게 문자가 왔다. “'+voices[rival][1]+'”';
+ t.rival={id,rival};t.seen=true;person(rival).envy++;syncTalk();
  }
  if(ids.every(x=>person(x).spark>=4)&&!t.all){t.all=true;ending(id,'동네의 인기인','여섯 명에게서 같은 날 생일 파티 초대가 왔다.')}
 }
