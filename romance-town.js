@@ -89,7 +89,7 @@ function morning(){
 
 sleepDay=function(){
  const t=town();
- if(t.rival){triangle();return}
+ if(t.rival){openTalk(t.rival.rival);return}
  if(t.plan&&!confirm(nm(t.plan)+'와의 약속을 어기고 잠들까요?'))return;
  const broken=t.plan;
  if(broken)person(broken).hurt+=2;
@@ -124,16 +124,17 @@ function reply(m){
  opts.push(['보고 싶었어',()=>{if(!paired(id)&&!t.ex.includes(id)){p.spark+=id==='eden'?2:1;send('보고 싶었어',voices[id][3])}else send('보고 싶었어','우리 천천히 얘기하자.')}],
  ['오늘은 푹 쉬어',()=>{p.care++;p.hurt=Math.max(0,p.hurt-1);send('오늘은 푹 쉬어',id==='rui'||id==='sion'?'그 말이 참 편하다. 고마워.':'응. 다음엔 꼭 보자.')}],
  ['읽고 답장하지 않기',()=>{p.hurt+=id==='momo'?2:1;m.reply='읽음';m.answer='…'}]);
- ask(nm(id),m.msg,opts)
+ return opts
 }
-function triangle(){
+function triangle(asOptions=false){
  let t=town(),{id,rival:r}=t.rival,p=person(r);
  function finish(text){logDay(r,'길 건너의 시선',text);t.rival=null}
- ask(nm(r)+'에게 온 문자',voices[r][1],[
+ if(!asOptions)return openTalk(r);
+ const opts=[
  ['지금 만나서 설명할게',()=>{p.envy=0;p.hurt=0;person(id).hurt++;finish(nm(r)+' “사실 좀 질투했어.”')}],
  ['셋이 같이 먹을까?',()=>{p.envy=Math.max(0,p.envy-1);finish('셋이 앉은 테이블에서 마지막 감자튀김만 식어 갔다.')}],
  ['보란 듯이 손을 잡는다',()=>{p.hurt+=2;person(id).spark++;if(state.partner===r)split('양다리 발각');finish(nm(r)+' “아… 무슨 뜻인지 알겠어.”')}]
- ])
+ ];return opts
 }
 function offer(){
  const t=town(),id=t.offer;
@@ -182,7 +183,7 @@ function actions(root){
  function btn(label,fn,hot=false){
  const b=document.createElement('button');b.className='btn'+(hot?' primary':'');b.textContent=label;b.onclick=fn;root.append(b)
  }
- if(t.rival)btn('💬 '+nm(t.rival.rival)+'의 질투 문자',triangle,true);
+ if(t.rival)btn('💬 '+nm(t.rival.rival)+'의 질투 문자',()=>openTalk(t.rival.rival),true);
  if(t.offer&&!paired(t.offer))btn('편지 · '+nm(t.offer)+'의 고백',offer,true);
  if(t.encounter&&e&&state.last[t.encounter]!==state.day)btn('우연히 마주친 '+nm(t.encounter),()=>{
  let id=t.encounter;ask(nm(id),'갑자기 비가 온다. 둘 사이에 작은 우산 하나.',[['어깨를 붙여 같이 쓴다',()=>{person(id).spark++;t.encounter=null;logDay(id,'소나기','“네 쪽으로 더 기울여. 나 이미 젖었어.”')}],['우산을 건네고 뛴다',()=>{person(id).care++;t.encounter=null;logDay(id,'소나기','“야! 같이 가!” 빗속에서 둘 다 웃었다.')}]] )});
@@ -197,6 +198,95 @@ function actions(root){
  btn('관계 이야기',()=>ask(nm(a),'우리 잠깐 이야기할까?',[['계속 함께하자',()=>logDay(a,'약속','“응, 내일도 같이 걷자.”')],['이별을 말한다',()=>split('이별')]]));
  }
 }
+const chatPane=document.createElement('dialog');
+chatPane.className='talkPane';
+chatPane.setAttribute('aria-label','거봉톡');
+document.body.append(chatPane);
+const talkIcon=(name)=>'<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+({back:'M15 5l-7 7 7 7',close:'M6 6l12 12M18 6L6 18',talk:'M21 11a9 8 0 1 0-15 6l-1 4 5-2a9 8 0 0 0 11-8Z',arrow:'M9 6l6 6-6 6',send:'M12 20V4M5 11l7-7 7 7'})[name]+'"/></svg>';
+const talkFace=id=>'<span class="talkFace" style="background:'+cast(id).bg+'">'+portrait({...cast(id),cg:null})+'</span>';
+function syncTalk(){
+ const t=town();t.chats??={};t.seq??=0;
+ function record(id,key,msg,clock){
+ const list=t.chats[id]??=[];
+ let entry=list.findLast(x=>x.day===state.day&&x.key===key);
+ if(!entry){
+ entry={day:state.day,key,msg,clock,order:++t.seq};list.push(entry);
+ if(list.length>80)list.shift();
+ }
+ return entry;
+ }
+ for(const [i,m] of t.mail.entries()){
+ const row=record(m.id,'mail',m.msg,i?'오전 8:23':'오전 8:12');
+ if(m.reply&&!row.reply){
+ Object.assign(row,{reply:m.reply,answer:m.answer,seen:true,order:++t.seq,time:['오후 10:10','오후 6:30','오전 9:05'][state.energy]});
+ }
+ }
+ if(t.rival)record(t.rival.rival,'rival',voices[t.rival.rival][1],state.energy?'오후 5:40':'오후 9:45');
+ save();
+}
+function talkList(root,limit){
+ const t=town();
+ const all=Object.keys(t.chats).filter(id=>ids.includes(id)&&t.chats[id].length).sort((a,b)=>t.chats[b].at(-1).order-t.chats[a].at(-1).order);
+ for(const id of all.slice(0,limit)){
+ const rows=t.chats[id],last=rows.at(-1),count=rows.filter(x=>!x.seen).length;
+ const b=document.createElement('button');b.className='talkRow';
+ const preview=last.reply==='읽음'?last.msg:last.answer||last.msg;
+ b.innerHTML=talkFace(id)+'<span class="talkSummary"><strong>'+nm(id)+'</strong><span>'+esc(preview)+'</span></span><span class="talkTail">'+(last.day===state.day?last.time||last.clock:last.day===state.day-1?'어제':'DAY '+last.day)+(count?'<b>'+count+'</b>':'')+'</span>';
+ b.onclick=()=>openTalk(id);root.append(b);
+ }
+}
+function openTalk(id){
+ syncTalk();const t=town(),rows=t.chats[id];
+ rows.forEach(row=>row.seen=true);save();
+ chatPane.className='talkPane thread';
+ chatPane.innerHTML='<header><button aria-label="채팅 목록">'+talkIcon('back')+'</button><strong>'+nm(id)+'</strong><button aria-label="닫기">'+talkIcon('close')+'</button></header><section class="talkLog" aria-live="polite"></section><footer></footer>';
+ chatPane.querySelector('button').onclick=openInbox;
+ chatPane.querySelector('header button:last-child').onclick=()=>chatPane.close();
+ const log=chatPane.querySelector('.talkLog'),foot=chatPane.querySelector('footer');
+ let day;
+ const events=rows.flatMap(r=>[{...r,side:'in',text:r.msg,stamp:r.clock},...(r.reply?[{...r,side:'out',text:r.reply,stamp:r.time},...(r.answer&&r.reply!=='읽음'?[{...r,side:'in',text:r.answer,stamp:r.time}]:[])]:[])]);
+ function minutes(e){const [h,m]=e.stamp.slice(3).split(':').map(Number);return (e.stamp.startsWith('오후')?720:0)+h*60+m}
+ events.sort((a,b)=>a.day-b.day||minutes(a)-minutes(b));
+ for(const e of events){
+ if(day!==e.day){day=e.day;log.insertAdjacentHTML('beforeend','<div class="talkDate">'+(day===state.day?'오늘 · ':'')+'DAY '+day+'</div>')}
+ if(e.side==='out'&&e.text==='읽음'){log.insertAdjacentHTML('beforeend','<div class="talkDate">읽고 답장하지 않았어요</div>');continue}
+ const mine=e.side==='out';
+ log.insertAdjacentHTML('beforeend','<div class="bubbleLine '+e.side+'">'+(mine?'':talkFace(id))+'<div>'+(mine?'':'<small>'+nm(id)+'</small>')+'<p>'+esc(e.text)+'</p></div><time>'+(mine?'<span>읽음</span>':'')+e.stamp+'</time></div>');
+ }
+ const mail=t.mail.find(m=>m.id===id&&!m.reply);
+ const conflict=t.rival?.rival===id;
+ const options=conflict?triangle(true):mail?reply(mail):[];
+ foot.innerHTML='<div class="talkPrompt">'+(options.length?(conflict?'질투 문자에 답장하기':'보낼 답장을 골라 주세요'):'새 메시지가 오면 답장할 수 있어요')+'</div>';
+ for(const [label,fn] of options){
+ const b=document.createElement('button');b.className='talkSend';b.innerHTML='<span>'+esc(label)+'</span>'+talkIcon('send');
+ b.onclick=()=>{
+ if(conflict){const r=rows.findLast(x=>x.key==='rival');r.reply=label;r.time=state.energy?'오후 5:45':'오후 9:50';r.order=++t.seq}
+ fn();if(conflict)rows.findLast(x=>x.key==='rival').answer=t.news[0];
+ syncTalk();openTalk(id)
+ };foot.append(b)
+ }
+ if(!chatPane.open)chatPane.showModal();
+ log.scrollTop=log.scrollHeight;
+}
+function openInbox(){
+ chatPane.className='talkPane';
+ chatPane.innerHTML='<header><strong>채팅</strong><button aria-label="닫기">'+talkIcon('close')+'</button></header><section class="talkLog"></section>';
+ chatPane.querySelector('button').onclick=()=>chatPane.close();talkList(chatPane.querySelector('section'));
+ if(!chatPane.open)chatPane.showModal()
+}
+chatPane.onclose=()=>render();
+chatPane.addEventListener('click',e=>{if(e.target===chatPane){const r=chatPane.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)chatPane.close()}});
+function townHome(box){
+ const t=town();syncTalk();
+ const n=Object.values(t.chats).flat().filter(x=>!x.seen).length;
+ box.innerHTML='<div class="talkPreview"><button class="talkHead"><span>'+talkIcon('talk')+'채팅 '+(n?'<b>'+n+'</b>':'')+'</span><small>전체 보기 '+talkIcon('arrow')+'</small></button><div class="talkRows"></div></div><div class="townPlan"><div class="townBar"><b>'+['밤 · 잠들기 전','저녁 · 약속 시간','아침 · 오늘 할 일'][state.energy]+'</b><span>'+t.cash.toLocaleString('ko-KR')+'원</span></div><div class="townBtns"></div></div>';
+ box.querySelector('.talkHead').onclick=openInbox;talkList(box.querySelector('.talkRows'),2);
+ actions(box.querySelector('.townBtns'));
+ for(const text of [t.plan&&'저녁 약속 · '+nm(t.plan)+' 만나기',t.gift&&'선물 준비 완료 · '+nm(t.gift)+'의 '+voices[t.gift][4],...t.news].filter(Boolean)){
+ let p=document.createElement('p');p.textContent=text;box.querySelector('.townPlan').append(p)
+ }
+}
+
 const shellBeforeTown=mainShell;
 mainShell=function(html){
  const t=town();shellBeforeTown(html);
@@ -206,15 +296,73 @@ mainShell=function(html){
  const strip=document.querySelector('.day-strip');if(!strip)return;
  morning();
  let box=document.createElement('section');box.className='townBox';
- box.innerHTML='<div class="townBar"><b>'+['🌙 밤','🌇 저녁','☀ 아침 · 낮'][state.energy]+'　메시지 '+t.mail.filter(m=>!m.reply).length+'</b><span>'+t.cash.toLocaleString('ko-KR')+'원</span></div><div class="townMail"></div><div class="townBtns"></div>';
- for(const m of t.mail){
- const b=document.createElement('button');b.className='townMsg';b.disabled=!!m.reply;b.innerHTML='<b>'+nm(m.id)+(m.reply?' · 읽음':'　●')+'</b><br>'+esc(m.msg)+(m.reply?'<br><span>나　'+esc(m.reply)+'</span><br>'+esc(m.answer):'');b.onclick=()=>reply(m);box.querySelector('.townMail').append(b);
- }
- actions(box.querySelector('.townBtns'));
- for(const text of [t.plan&&'저녁 약속 · '+nm(t.plan)+' 만나기',t.gift&&'선물 준비 완료 · '+nm(t.gift)+'의 '+voices[t.gift][4],...t.news].filter(Boolean)){let p=document.createElement('p');p.textContent=text;box.append(p)}
+ townHome(box);
  strip.before(box);
 };
 const css=document.createElement('style');
 css.textContent='.townBox,.townDialog{background:#fffaf6;color:#493445;border:1px solid #eddae2;border-radius:22px;padding:18px;margin:14px auto;font:inherit;line-height:1.6}.townDialog{margin:auto;width:min(390px,90vw);box-sizing:border-box}.townDialog::backdrop{background:#28173380}.townDialog .btn:not(:first-child){width:100%;margin:4px 0;white-space:normal}.townBar,.townBtns{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.townBar{justify-content:space-between}.townMail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:12px 0}.townMsg{text-align:left;cursor:pointer;border:1px solid #f1dbe5;background:white;border-radius:15px;color:#483442;font:inherit;font-size:14px;padding:12px;line-height:1.7;word-break:keep-all}.townMsg b,.townMsg span{color:#a13563}.townMsg:disabled{cursor:default;background:#f6eff2;opacity:1}.townMsg:enabled:hover{border-color:#c55a86}.townBox p{font-size:14px;margin:8px 0 0}.shutter{background:linear-gradient(90deg,#eee 35%,#ffb8cb 35% 65%,#eee 65%);border-radius:20px;margin:15px}.shutter i{display:block;width:10%;text-align:center;animation:beatTown 1s infinite alternate linear;color:#a03564}@keyframes beatTown{from{transform:translateX(0)}to{transform:translateX(900%)}}';
+css.textContent+=`body:has(.townBox){background:#f6f5f2;color:#302f35}
+body:has(.talkPane[open]){overflow:hidden}
+.wrap:has(.townBox) .section-header{display:none}
+.wrap:has(.townBox) .menu{margin:8px 0 14px}
+.wrap:has(.townBox) .top{margin-bottom:10px}
+.wrap:has(.townBox) .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wrap:has(.townBox) .npc{box-shadow:none;border-color:#e9e5e2}
+.wrap:has(.townBox) .day-strip{background:white;border:1px solid #eae6e3;margin:16px 0}
+.townBox{display:grid;grid-template-columns:1.12fr 1fr;gap:16px;background:none;margin:0 auto;padding:0;border:none}
+.talkPreview,.townPlan{min-width:0;background:white;border:1px solid #eae6e3;border-radius:20px;padding:17px 20px}
+.townPlan{background:#fffaf0}
+.townBar{margin-bottom:15px;font-size:17px}
+.townBar span{font-variant-numeric:tabular-nums;font-size:14px}
+.townBtns .btn{background:#fff;border:1px solid #eae2d4;font-size:14px;white-space:normal;padding:10px 13px;min-height:40px;color:#393238;box-shadow:none}
+.townBtns .btn.primary,.townBtns .btn:hover{background:#ffe557;color:#302a1c}
+.talkPane,.talkPreview{font:15px/1.45 system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#202127;letter-spacing:-.3px}
+.talkPane button,.talkPreview button{appearance:none;background:none;color:inherit;font:inherit;border:none;padding:0;cursor:pointer;box-shadow:none;letter-spacing:inherit}
+.talkPane button:focus-visible,.talkPreview button:focus-visible{outline:2px solid #417299;outline-offset:-2px}
+.talkHead,.talkHead span,.talkHead small,.talkRow,.talkPane header,.talkPane header button,.talkSend{display:flex;align-items:center}
+.talkPreview .talkHead{width:100%;justify-content:space-between;font-weight:800;font-size:19px;margin-bottom:4px}
+.talkHead span{gap:7px}
+.talkHead span svg{background:#ffe500;border-radius:9px;padding:6px;width:31px;height:31px;box-sizing:border-box}
+.talkHead small{color:#74757b;font-weight:500;font-size:13px}
+.talkHead small svg{width:16px}
+.talkHead b,.talkTail b{font-size:12px;background:#f54b43;border-radius:20px;min-width:19px;height:19px;line-height:19px;text-align:center;color:white;padding:0 5px}
+.talkPreview .talkRow,.talkPane .talkRow{width:100%;gap:12px;text-align:left;padding:12px 2px;border-radius:12px}
+.talkRow:hover{background:#f6f6f6}
+.talkFace{width:50px;height:50px;border-radius:38%;overflow:hidden;flex:none;display:grid;place-items:center}
+.talkFace .avatar{width:100%;height:100%;display:grid;place-items:center;background:transparent}
+.talkFace .avatar .sprite{width:94%;filter:none}
+.talkSummary{flex:1;min-width:0}
+.talkSummary strong{display:block;font-size:16px;margin-bottom:3px}
+.talkSummary span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#696970;font-size:14px}
+.talkTail{display:flex;flex-direction:column;align-items:flex-end;align-self:stretch;gap:5px;font-size:12px;color:#777982;padding-top:2px}
+.talkPane{width:min(440px,96vw);height:min(750px,92dvh);max-width:none;max-height:none;margin:auto;border:none;padding:0;background:white;border-radius:22px;overflow:hidden;box-shadow:0 25px 80px #1e20353b}
+.talkPane[open]{display:flex;flex-direction:column}
+.talkPane::backdrop{background:#191e2b72}
+.talkPane.thread{background:#b2c7da}
+.talkPane header{justify-content:space-between;flex:none;padding:10px 12px;font-size:18px}
+.talkPane:not(.thread) header strong{font-size:23px;margin-left:9px}
+.talkPane header button{width:40px;height:40px;justify-content:center}
+.talkLog{overflow:auto;flex:1;min-height:0;padding:0 18px 18px;overscroll-behavior:contain}
+.thread .talkLog{padding:0 14px 16px}
+.talkDate{width:fit-content;background:#42576987;color:white;margin:8px auto 19px;border-radius:24px;font-size:12px;padding:4px 13px}
+.bubbleLine{display:flex;gap:9px;margin-bottom:15px;align-items:flex-start}
+.bubbleLine .talkFace{width:40px;height:40px}
+.bubbleLine>div{max-width:65%;min-width:0}
+.bubbleLine small{display:block;font-size:13px;margin:0 0 4px 2px;color:#283648}
+.bubbleLine p{position:relative;background:#fff;border-radius:12px;font-size:15px;color:#141414;line-height:1.5;margin:0;padding:9px 12px;overflow-wrap:anywhere;word-break:keep-all}
+.bubbleLine p:before{content:'';position:absolute;left:-6px;top:8px;border-top:9px solid #fff;border-left:9px solid transparent}
+.bubbleLine time{align-self:flex-end;color:#364758;font-size:11px;white-space:nowrap}
+.bubbleLine.out{flex-direction:row-reverse}
+.bubbleLine.out p{background:#fee500}
+.bubbleLine.out p:before{left:auto;right:-6px;border-left:0;border-right:9px solid transparent;border-top-color:#fee500}
+.bubbleLine time span{display:block;text-align:right;font-weight:700}
+.talkPane footer{flex:none;max-height:46%;overflow:auto;background:#fff;padding:11px 15px calc(12px + env(safe-area-inset-bottom));display:grid;gap:6px}
+.talkPrompt{color:#686870;font-size:13px;text-align:center;padding:2px}
+.talkPane .talkSend{border-radius:16px;padding:6px 8px 6px 15px;background:#f4f4f5;justify-content:space-between;text-align:left;min-height:42px;font-size:14px}
+.talkSend svg{padding:5px;box-sizing:border-box;width:28px;height:28px;border-radius:50%;background:#fee500}
+.talkPane .talkSend:hover{background:#fff5ae}
+@media(max-width:760px){.townBox{grid-template-columns:1fr;gap:10px}.talkPreview,.townPlan{padding:13px 15px}.wrap:has(.townBox) .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.townBar{margin-bottom:9px}.townBtns .btn{font-size:13px}.talkPreview .talkRow{padding:8px 0}}
+@media(max-width:520px){.talkPane{width:100vw;height:100dvh;border-radius:0}.talkPane header{padding-top:calc(8px + env(safe-area-inset-top))}.talkPane footer{max-height:49%}.talkFace{width:44px;height:44px}}
+`;
 document.head.append(css);
 render();
