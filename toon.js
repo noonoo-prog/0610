@@ -78,7 +78,7 @@ townScene=function(id,type,data){
  const d=regular(id,type,data),choice=person(id).short;
  if(type==='event'&&choice!=null&&person(id).shortAt===chapter(id)){
  const b=beats[order.indexOf(id)];
- return {...d,lines:[['나레이션','“'+b[3+choice*2]+'” 그날 내가 한 말이 떠올랐다.'],...d.lines]}
+ return {...d,lines:[['나레이션','“'+b[3+choice*2]+'” 그날 내가 한 말이 떠올랐다.'],['나레이션',b[4+choice*2]],...d.lines]}
  }
  return d
 };
