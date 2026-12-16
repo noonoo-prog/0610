@@ -270,7 +270,7 @@ return {name:residentProfile.name()||'나',species:0,look:0,mood:1};
 function level(id){const n=chapter(id),a=affection(id);if(state.partner===id)return '연인';if(n===0)return '처음 만날 사이';if(n<3)return '서로 알아가는 중';if(n<5)return '조금 가까운 사이';if(n<7)return '비밀을 나눈 사이';if(n<8)return '마음이 깊어지는 중';return a<8?'서로를 더 이해하는 중':'고백을 기다리는 사이'}
 function hearts(id){const n=affection(id);let h='<div class="aff" aria-label="호감도 '+n+' / 10">';for(let i=0;i<10;i++)h+='<i class="'+(i<n?'on':'')+'"></i>';return h+'</div><div class="aff-text">♥ '+n+' / 10 · '+level(id)+'</div>'}
 function mainShell(inner){
-$('#app').innerHTML='<div class="wrap"><header class="top"><div class="brand">거봉동네<small>우연이 사랑이 될 때</small></div><div class="row"><span class="stat">DAY '+state.day+'</span><span class="stat">오늘의 만남 '+state.energy+' / 2</span><a class="link" href="./index.html">생활 모드로 돌아가기</a></div></header><nav class="menu" aria-label="연애 모드 메뉴">'+[['home','골목 산책'],['relations','인연 노트'],['album','추억 앨범']].map(function(t){return '<button class="btn '+(page===t[0]?'active':'')+'" onclick="showPage(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</nav>'+inner+'<div class="foot">기존 생활 모드와 별도로 자동 저장됩니다 · 캐릭터 모습은 생활 모드에서 가져옵니다.</div></div>';
+$('#app').innerHTML='<div class="wrap"><header class="top"><div class="brand">거봉동네<small>우연이 사랑이 될 때</small></div><div class="row"><span class="stat">DAY '+state.day+'</span><span class="stat">오늘의 만남 '+state.energy+' / 2</span><a class="link" href="./index.html">생활 모드로 돌아가기</a></div></header><nav class="menu" aria-label="연애 모드 메뉴">'+[['home','골목 산책'],['relations','인연 노트'],['album','추억 앨범']].map(function(t){return '<button class="btn '+(page===t[0]?'active':'')+'" onclick="showPage(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</nav>'+inner+'<div class="foot">연애 모드는 별도로 자동 저장돼요. 인연 노트에서 첫 만남을 다시 볼 수 있어요.</div></div>';
 }
 function showPage(p){scene=null;page=p;render()}
 let selectedNeighbor='';
@@ -421,4 +421,4 @@ scenePicture=function(c,line){
  const art={momo:'cafe',rui:'books',sion:'sunset',doha:'river'}[c.id];
  return '<div class="scene-paint painted-'+art+'"></div><span class="scenery-label">'+esc(scene.data.place)+'</span>'+emotionPortrait(c,line);
 };
-</script><script src="./romance-town.js?v=chat2"></script></body></html>
+</script><script src="./romance-town.js?v=firstlove4"></script></body></html>
