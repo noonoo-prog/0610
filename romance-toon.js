@@ -2,7 +2,7 @@
 const order=['momo','rui','sion','doha','eden','haejun'];
 function panel(id,n=0,cls=''){
  const i=order.indexOf(id);
- return '<span role="img" aria-label="'+(id==='rui'&&n===2?'루엔':nm(id))+'" class="ink '+cls+'" style="--sheet:url(./ink'+n+'.webp);--x:'+i%3*50+'%;--y:'+Math.floor(i/3)*100+'%"></span>'
+ return '<span role="img" aria-label="'+(id==='rui'&&n===2?'루엔':nm(id))+'" class="ink '+cls+'" style="--sheet:url(./assets/ink'+n+'.webp);--x:'+i%3*50+'%;--y:'+Math.floor(i/3)*100+'%"></span>'
 }
 const style=document.createElement('style');
 style.textContent=`
