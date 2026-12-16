@@ -87,3 +87,92 @@ const prevRender=render;
 render=function(){prevRender();const f=document.querySelector('#resident-form');if(f&&!f.querySelector('.inkCover'))f.insertAdjacentHTML('afterbegin','<div class="inkCover">'+order.map(id=>panel(id)).join('')+'</div>')};
 render()
 })();
+
+;(()=>{
+const people=['momo','rui','sion','doha','eden','haejun'];
+const captions=[
+ ['밀가루 지문|반죽을 하다 말고 모모가 내 볼을 가리켰다.|여기 묻었어. 아, 잠깐. 내 손으로 닦으면 더 큰일 나겠다.',
+ '대출 불가|책상에 엎드린 루이의 책에서 쪽지가 삐져나왔다. 「오면 깨워 줘.」|…언제 왔어? 깨워 달랬지, 자는 얼굴 외우랬어?',
+ '방송 종료 3초 후|방송 내내 인형 같은 건 관심 없다던 시온이었다.|얘 이름? …네가 지어 준 거잖아. 어떻게 까먹냐.',
+ '작전 시간|동점에 12초 남았다. 도하가 코트 밖의 나를 찾았다.|한 번만 더 해 줘. 아까 내 이름 불러 준 거.',
+ '소매 두 번|이든이 셔츠 소매를 걷었다. 싱크대엔 컵이 딱 하나 있었다.|설거지 핑계라도 대야 네가 주방까지 따라오지.',
+ '한 소절만|동아리 때 해준이 끝내 들려주지 않던 자작곡. 첫 소절부터 내 이름이 나왔다.|왜 축제에서 못 불렀는지 이제 알겠지?'],
+ ['첫 입의 규칙|모모가 딸기가 올라간 케이크 한 입을 내밀었다.|첫 입 먹을 때 네 눈이 커지거든. 나 그거 보는 맛에 일해.',
+ '매듭 하나|루이가 목도리 양 끝을 맞추고도 한참 손을 떼지 않았다.|방금 묶는 법을 까먹었어. …그렇게 가까이서 보고 있으니까.',
+ '왼쪽 채널|한쪽을 건네받자 음악 대신 시온의 목소리가 들렸다.|아, 이거 고백 연습한 건데. 잠깐만. 야, 다음 파일이 좀 더 잘했어!',
+ '여분이라는 말|내가 예쁘다고 했던 색의 헬멧이다. 도하는 우연이라고 했다.|…그래. 세 군데 돌았다. 이제 좀 써 봐.',
+ '꽃말은 비밀|이든이 꽃말을 맞혀 보라더니 휴대폰 검색창을 슬쩍 들여다봤다.|나도 몰라. 네가 꽃 받을 때 무슨 표정 짓는지 궁금해서 샀어.',
+ '한 사람 몫|버스 두 대가 지나갔다. 해준은 내 쪽으로만 재킷을 기울였다.|네가 기다리는 거 302번 맞지? …알아. 방금 두 번 다 봤어.'],
+ ['불꽃이 꺼지기 전에|소원을 빌라더니 모모는 눈도 감지 않고 나만 보고 있었다.|내 건 벌써 됐어. 너랑 여기 오는 거.',
+ '첫 춤 예약자|왕자가 안경을 쓰고 나타나자 무도회장이 술렁였다.|저 끝에서도 널 알아보려면 필요하거든. …한 곡 출래?',
+ '수상 소감 정정|객석에서 내 응원 문구를 읽은 시온이 준비한 소감을 통째로 잊었다.|잠시만요. 저기 제일 뿌듯하게 웃는 사람이요. 제가 오늘 제일 고마운 사람입니다.',
+ '다음 순서|친구 결혼식이 끝났다. 도하는 단체 사진에서 내 옆에 서려고 세 번이나 자리를 바꿨다.|다음엔 그냥 둘이 찍자. …일단 사진 얘기야.',
+ '신청곡의 주인|내가 흥얼거린 엉터리 멜로디가 피아노에서 근사한 곡이 됐다.|한 음 틀린 것도 그대로 쳤어. 거기가 제일 너 같아서.',
+ '필름 한 장|해준이 남은 한 장을 아끼던 카메라를 내 쪽으로 돌렸다.|지금 네가 나 보는 얼굴. 나중에 내가 좀 못난 날 꺼내 보려고.']
+];
+const rules=['첫 만남 완료','외전 선택 완료','비밀 이야기 완료'];
+function collect(){
+ const book=gallery.snapshots??={};let fresh=[];
+ people.forEach((id,i)=>[known(id),person(id).short!=null,person(id).revealed!=null].forEach((ok,j)=>{
+ const k=j*6+i;if(ok&&!book[k]){book[k]=true;fresh.push(k)}
+ }));
+ if(fresh.length)saveGallery();
+ return fresh
+}
+function picture(k){
+ const j=Math.floor(k/6),i=k%6;
+ return '<span class="snapPic" role="img" aria-label="'+captions[j][i].split('|')[0]+'" style="background-image:url(./assets/snap'+j+'.webp);background-position:'+i%3*50+'% '+Math.floor(i/3)*100+'%"></span>'
+}
+const css=document.createElement('style');
+css.textContent=`
+.snapPic{display:block;width:100%;aspect-ratio:1;background-size:300% 200%;border-radius:12px}
+.snapGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.snapGrid button{border:0;background:#fff6f3;color:#503446;font:inherit;font-size:13px;border-radius:12px;padding:6px;cursor:pointer;word-break:keep-all}
+.snapGrid button:disabled{cursor:default;color:#786972}
+.snapGrid button:enabled:hover{outline:2px solid #cf7697}
+.snapGrid b{display:block;margin:7px 0}
+.snapView{width:min(94vw,490px);padding:14px;border:none;border-radius:20px;color:#382936;background:#fffaf6;max-height:92dvh;box-sizing:border-box;word-break:keep-all}
+.snapView::backdrop{background:#201625bd}
+.snapView p{line-height:1.6;margin:10px 4px}
+.snapView strong{display:block;background:white;padding:14px;border-radius:15px;line-height:1.6}
+.snapNav{display:flex;align-items:center;justify-content:space-between;margin:8px 0;gap:6px}
+.snapLink{display:block;margin:8px auto;background:#583950;color:white;border:0;border-radius:14px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:720px){.snapGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+`;
+document.head.append(css);
+function open(k){
+ const keys=Object.keys(gallery.snapshots).map(Number),d=document.createElement('dialog');d.className='snapView';
+ function paint(){
+ const [title,desc,line]=captions[Math.floor(k/6)][k%6].split('|');
+ d.innerHTML='<div class="snapNav"><b>'+(k===13?'루엔':nm(people[k%6]))+' · '+title+'</b><button class="btn ghost">닫기</button></div>'+picture(k)+'<p>'+desc+'</p><strong>“'+line+'”</strong><div class="snapNav"><button class="btn ghost">← 이전</button>'+(keys.indexOf(k)+1)+' / '+keys.length+'<button class="btn ghost">다음 →</button></div>';
+ const [close,prev,next]=d.querySelectorAll('button');close.onclick=()=>d.close();
+ for(const [b,n] of [[prev,-1],[next,1]]){b.disabled=keys.length<2;b.onclick=()=>{k=keys[(keys.indexOf(k)+n+keys.length)%keys.length];paint()}}
+ d.scrollTop=0
+ }
+ d.onclose=()=>d.remove();document.body.append(d);paint();d.showModal()
+}
+function link(root,text,action){
+ const b=document.createElement('button');b.className='snapLink';b.textContent=text;b.onclick=action;root.prepend(b)
+}
+const before=chooseAnswer;
+chooseAnswer=function(i){
+ before(i);if(!result)return;
+ for(const k of collect())link(document.querySelector('.story-box'),'새 일러스트 · '+captions[Math.floor(k/6)][k%6].split('|')[0]+'  ↗',()=>open(k))
+};
+const shell=mainShell;
+mainShell=function(html){
+ shell(html);if(!['home','album'].includes(page))return;
+ collect();const total=Object.keys(gallery.snapshots).length;
+ if(page==='home'){const root=document.querySelector('.townBox');if(root)link(root,'둘만의 순간  ·  '+total+' / 18',()=>showPage('album'));return}
+ const box=document.createElement('section');box.className='panel';box.innerHTML='<h2>둘만의 순간　'+total+' / 18</h2>';
+ rules.forEach((rule,j)=>{
+ const grid=document.createElement('div');grid.className='snapGrid';
+ box.insertAdjacentHTML('beforeend','<h3>'+['우연히 본 얼굴','한 뼘 더 가까이','특별한 하루'][j]+' · '+rule+'</h3>');
+ people.forEach((id,i)=>{
+ const k=j*6+i,b=document.createElement('button');b.disabled=!gallery.snapshots[k];
+ b.innerHTML=(b.disabled?'':picture(k))+'<b>'+nm(id)+'</b>'+(b.disabled?'미공개':captions[j][i].split('|')[0]);b.onclick=()=>open(k);grid.append(b)
+ });box.append(grid)
+ });document.querySelector('.menu').after(box)
+};
+render()
+})();
